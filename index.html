@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#111110">
+  <title>Ohm's Law</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Playfair+Display:ital,wght@1,400;1,600&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      height: 100%;
+      background: #111110;
+      font-family: 'DM Mono', 'Courier New', monospace;
+      color: #f0ede8;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 24px;
+      min-height: 100dvh;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 420px;
+    }
+
+    /* Header */
+    .header { margin-bottom: 40px; }
+
+    .header-sub {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #444;
+      margin-bottom: 10px;
+    }
+
+    .header-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 32px;
+      font-weight: 400;
+      font-style: italic;
+      color: #f0ede8;
+      letter-spacing: -0.01em;
+    }
+
+    /* Fields */
+    .field-row {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid #2a2a28;
+      padding: 22px 0;
+      gap: 14px;
+    }
+    .field-row:first-child { border-top: 1px solid #2a2a28; }
+
+    .sym {
+      width: 26px;
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-style: italic;
+      color: #f0ede8;
+      flex-shrink: 0;
+    }
+
+    .lbl {
+      width: 95px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #555;
+      flex-shrink: 0;
+    }
+
+    .sep {
+      width: 1px;
+      height: 20px;
+      background: #2a2a28;
+      flex-shrink: 0;
+    }
+
+    .input-wrap { flex: 1; }
+
+    .field-input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      font-weight: 400;
+      color: #f0ede8;
+      caret-color: #7eb87e;
+      padding: 0;
+      /* prevent iOS zoom */
+      font-size: max(22px, 16px);
+    }
+    .field-input::placeholder { color: #2e2e2c; }
+
+    .result-val {
+      font-family: 'DM Mono', monospace;
+      font-size: 22px;
+      color: #7eb87e;
+      opacity: 0;
+      transform: translateY(5px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      display: block;
+    }
+    .result-val.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .unit {
+      font-size: 13px;
+      color: #3a3a38;
+      letter-spacing: 0.05em;
+      width: 20px;
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .unit.active { color: #555; }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7eb87e;
+      flex-shrink: 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .dot.active { opacity: 1; }
+
+    /* Hint */
+    .hint {
+      font-size: 11px;
+      color: #444;
+      letter-spacing: 0.06em;
+      text-align: center;
+      margin-top: 20px;
+      height: 16px;
+    }
+
+    /* Clear button */
+    .clear-btn {
+      display: none;
+      background: none;
+      border: 1px solid #2a2a28;
+      color: #555;
+      font-family: 'DM Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      cursor: pointer;
+      margin: 24px auto 0;
+      transition: border-color 0.15s, color 0.15s;
+      border-radius: 0;
+      /* larger touch target */
+      min-height: 44px;
+    }
+    .clear-btn.visible { display: block; }
+    .clear-btn:active { border-color: #666; color: #aaa; }
+
+    /* Formulas */
+    .formulas {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid #2a2a28;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .formulas span {
+      font-size: 10px;
+      color: #2e2e2c;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <p class="header-sub">V = IR</p>
+      <h1 class="header-title">Ohm's Law</h1>
+    </div>
+
+    <div id="fields"></div>
+
+    <p class="hint" id="hint">enter any two values</p>
+    <button class="clear-btn" id="clearBtn" onclick="clearAll()">Clear</button>
+
+    <div class="formulas">
+      <span>V = IR</span>
+      <span>P = VI</span>
+      <span>R = V²/P</span>
+      <span>I = √(P/R)</span>
+    </div>
+  </div>
+
+  <script>
+    const FIELDS = [
+      { key: 'V', label: 'Voltage',    unit: 'V', sym: 'V' },
+      { key: 'I', label: 'Current',    unit: 'A', sym: 'I' },
+      { key: 'R', label: 'Resistance', unit: 'Ω', sym: 'R' },
+      { key: 'P', label: 'Power',      unit: 'W', sym: 'P' },
+    ];
+
+    const inputs = { V: '', I: '', R: '', P: '' };
+
+    function calculate() {
+      const v = inputs.V !== '' ? parseFloat(inputs.V) : null;
+      const i = inputs.I !== '' ? parseFloat(inputs.I) : null;
+      const r = inputs.R !== '' ? parseFloat(inputs.R) : null;
+      const p = inputs.P !== '' ? parseFloat(inputs.P) : null;
+      const res = { V: v, I: i, R: r, P: p };
+
+      for (let n = 0; n < 10; n++) {
+        const { V, I, R, P } = res;
+        if (V === null && I !== null && R !== null) res.V = I * R;
+        if (V === null && P !== null && I !== null) res.V = P / I;
+        if (V === null && P !== null && R !== null) res.V = Math.sqrt(P * R);
+        if (I === null && V !== null && R !== null) res.I = V / R;
+        if (I === null && P !== null && V !== null) res.I = P / V;
+        if (I === null && P !== null && R !== null) res.I = Math.sqrt(P / R);
+        if (R === null && V !== null && I !== null) res.R = V / I;
+        if (R === null && V !== null && P !== null) res.R = (V * V) / P;
+        if (R === null && P !== null && I !== null) res.R = P / (I * I);
+        if (P === null && V !== null && I !== null) res.P = V * I;
+        if (P === null && V !== null && R !== null) res.P = (V * V) / R;
+        if (P === null && I !== null && R !== null) res.P = I * I * R;
+      }
+      return res;
+    }
+
+    function fmt(val) {
+      if (val === null || isNaN(val) || !isFinite(val)) return null;
+      if (Math.abs(val) >= 1000) return val.toFixed(2);
+      if (Math.abs(val) >= 1) return parseFloat(val.toPrecision(5)).toString();
+      return parseFloat(val.toPrecision(4)).toString();
+    }
+
+    function countProvided() {
+      return Object.values(inputs).filter(v => v !== '').length;
+    }
+
+    function update() {
+      const provided = countProvided();
+      const solved = provided >= 2;
+      const computed = solved ? calculate() : { V: null, I: null, R: null, P: null };
+
+      const hint = document.getElementById('hint');
+      const clearBtn = document.getElementById('clearBtn');
+
+      if (provided === 0) hint.textContent = 'enter any two values';
+      else if (provided === 1) hint.textContent = 'enter one more value';
+      else if (solved) hint.textContent = '● calculated';
+      else hint.textContent = '';
+
+      clearBtn.classList.toggle('visible', provided > 0);
+
+      FIELDS.forEach(({ key, unit }) => {
+        const isProvided = inputs[key] !== '';
+        const isDerived = !isProvided && solved && computed[key] !== null;
+        const val = isDerived ? fmt(computed[key]) : null;
+
+        const inputEl = document.getElementById('input-' + key);
+        const resultEl = document.getElementById('result-' + key);
+        const dotEl = document.getElementById('dot-' + key);
+        const unitEl = document.getElementById('unit-' + key);
+
+        if (isDerived) {
+          inputEl.style.display = 'none';
+          resultEl.style.display = 'block';
+          setTimeout(() => {
+            resultEl.textContent = val ?? '—';
+            resultEl.classList.add('show');
+          }, 10);
+        } else {
+          resultEl.classList.remove('show');
+          resultEl.style.display = 'none';
+          inputEl.style.display = 'block';
+        }
+
+        dotEl.classList.toggle('active', isDerived);
+        unitEl.classList.toggle('active', isProvided || isDerived);
+      });
+    }
+
+    function clearAll() {
+      FIELDS.forEach(({ key }) => {
+        inputs[key] = '';
+        document.getElementById('input-' + key).value = '';
+        document.getElementById('result-' + key).classList.remove('show');
+      });
+      update();
+    }
+
+    // Build DOM
+    const container = document.getElementById('fields');
+    FIELDS.forEach(({ key, label, unit, sym }, idx) => {
+      const row = document.createElement('div');
+      row.className = 'field-row';
+
+      row.innerHTML = `
+        <span class="sym">${sym}</span>
+        <span class="lbl">${label}</span>
+        <div class="sep"></div>
+        <div class="input-wrap">
+          <input
+            class="field-input"
+            id="input-${key}"
+            type="text"
+            inputmode="decimal"
+            placeholder="—"
+            autocomplete="off"
+          >
+          <span class="result-val" id="result-${key}" style="display:none">—</span>
+        </div>
+        <span class="unit" id="unit-${key}">${unit}</span>
+        <div class="dot" id="dot-${key}"></div>
+      `;
+
+      container.appendChild(row);
+
+      const inputEl = row.querySelector('input');
+      inputEl.addEventListener('input', (e) => {
+        const val = e.target.value;
+        if (val === '' || /^-?\d*\.?\d*$/.test(val)) {
+          inputs[key] = val;
+          update();
+        } else {
+          e.target.value = inputs[key];
+        }
+      });
+    });
+
+    update();
+  </script>
+</body>
+</html>
